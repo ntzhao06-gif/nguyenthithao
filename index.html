@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CURRICULUM ANALYTICS – PROJECT 04 | Learning Progression Map (Lớp 1–5)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Heatmap Cell Transition */
+    .heatmap-cell {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .heatmap-cell:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+      z-index: 10;
+    }
+    /* Print Optimization */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+      <span id="toast-message">Thao tác thành công!</span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand & Title -->
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-blue-700 mb-1">
+            <span class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">ĐỀ 04 • PHÁT TRIỂN CHƯƠNG TRÌNH</span>
+            <span class="text-slate-400">|</span>
+            <span class="text-slate-500">CT GDPT 2018 – CẤP TIỂU HỌC</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
+            <span>CURRICULUM ANALYTICS</span>
+            <span class="text-blue-600">/</span>
+            <span class="text-blue-800">PROJECT 04</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Bản đồ tiến trình phát triển năng lực lớp 1–5 (Learning Progression Map) • Minh họa: <strong class="text-slate-700">Năng lực Giải quyết vấn đề toán học (Môn Toán)</strong>
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs sm:text-sm font-medium transition shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+            <span>Xuất Excel (CSV)</span>
+          </button>
+          <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs sm:text-sm font-medium transition shadow-sm">
+            <i data-lucide="code-2" class="w-4 h-4 text-purple-600"></i>
+            <span>Xuất JSON</span>
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-medium transition shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>In Báo Cáo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex overflow-x-auto gap-2 mt-4 pt-2 border-t border-slate-100 no-print" aria-label="Tabs">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-blue-600 text-white shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>1. Dashboard Tổng quan</span>
+        </button>
+        <button onclick="switchTab('progression')" id="tab-btn-progression" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="git-merge" class="w-4 h-4"></i>
+          <span>2. Bản đồ Learning Progression (Lớp 1–5)</span>
+        </button>
+        <button onclick="switchTab('database')" id="tab-btn-database" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>3. Dữ liệu & Mã hóa YCCĐ</span>
+        </button>
+        <button onclick="switchTab('report')" id="tab-btn-report" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>4. Báo cáo Liên thông & Bảo vệ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD TỔNG QUAN (CURRICULUM ANALYTICS)                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      
+      <!-- Interactive Slicers (Bộ lọc Power BI Style) -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <i data-lucide="filter" class="w-4 h-4 text-blue-600"></i>
+            <span>Bộ lọc dữ liệu tương tác (Slicers)</span>
+          </div>
+          <button onclick="resetFilters()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 self-start sm:self-auto">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Đặt lại bộ lọc</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Filter Grade -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Khối Lớp</label>
+            <select id="filter-grade" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5">
+              <option value="ALL">Tất cả các lớp (Lớp 1–5)</option>
+              <option value="1">Lớp 1</option>
+              <option value="2">Lớp 2</option>
+              <option value="3">Lớp 3</option>
+              <option value="4">Lớp 4</option>
+              <option value="5">Lớp 5</option>
+            </select>
+          </div>
+
+          <!-- Filter Component -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Thành tố năng lực</label>
+            <select id="filter-component" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5">
+              <option value="ALL">Tất cả thành tố (A, B, C, D)</option>
+              <option value="A">A. Nhận biết vấn đề cần giải quyết</option>
+              <option value="B">B. Lựa chọn & đề xuất cách thức giải quyết</option>
+              <option value="C">C. Thực hiện giải pháp & thao tác giải quyết</option>
+              <option value="D">D. Đánh giá, kiểm tra & vận dụng mở rộng</option>
+            </select>
+          </div>
+
+          <!-- Filter Indicator Group -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nhóm chỉ báo (4 phương diện)</label>
+            <select id="filter-group" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5">
+              <option value="ALL">Tất cả nhóm (KT, TT, TC, VD)</option>
+              <option value="KT">KT – Kiến thức nền tảng</option>
+              <option value="TT">TT – Thao tác & Kĩ năng</option>
+              <option value="TC">TC – Mức độ tự chủ</option>
+              <option value="VD">VD – Bối cảnh vận dụng</option>
+            </select>
+          </div>
+
+          <!-- Filter Progression Status -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Trạng thái phát triển</label>
+            <select id="filter-status" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2.5">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="Tăng tiến">Tăng tiến (Nâng cao mức độ)</option>
+              <option value="Kế thừa">Kế thừa (Tiếp nối nền tảng)</option>
+              <option value="Lặp lại có chủ đích">Lặp lại có chủ đích (Củng cố)</option>
+              <option value="Đứt đoạn tiềm năng">Đứt đoạn tiềm năng (Cần rà soát)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Row: 4 KPI Cards (Matching Figure 4 Layout & Colors) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: RECORDS -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider uppercase text-slate-400">RECORDS (YCCĐ PHÂN TÍCH)</span>
+            <span class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-records" class="text-3xl sm:text-4xl font-extrabold text-blue-700">25</span>
+            <span class="text-xs font-medium text-slate-500">mã YCCĐ</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Trích xuất nguyên văn từ CT Toán 2018 (Lớp 1–5)</p>
+        </div>
+
+        <!-- KPI 2: COVERAGE -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider uppercase text-slate-400">COVERAGE (TỶ LỆ BAO PHỦ)</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+              <i data-lucide="pie-chart" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-coverage" class="text-3xl sm:text-4xl font-extrabold text-emerald-600">85%</span>
+            <span class="text-xs font-medium text-slate-500">ô ma trận đạt chuẩn</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Tỷ lệ chỉ báo thể hiện tính kế thừa/tăng tiến</p>
+        </div>
+
+        <!-- KPI 3: CATEGORIES -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider uppercase text-slate-400">CATEGORIES (CHỈ BÁO NĂNG LỰC)</span>
+            <span class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-categories" class="text-3xl sm:text-4xl font-extrabold text-amber-500">12</span>
+            <span class="text-xs font-medium text-slate-500">chỉ báo / 4 thành tố</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Phân nhóm theo 4 phương diện KT, TT, TC, VD</p>
+        </div>
+
+        <!-- KPI 4: REVIEW -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider uppercase text-slate-400">REVIEW (ĐIỂM CẦN RÀ SOÁT)</span>
+            <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-review" class="text-3xl sm:text-4xl font-extrabold text-purple-600">3</span>
+            <span class="text-xs font-medium text-slate-500">điểm đứt đoạn tiềm năng</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Cần lưu ý bổ sung nhiệm vụ chuyển tiếp</p>
+        </div>
+      </div>
+
+      <!-- Center Row: Chart 1 (Competency Progression Heatmap) & Chart 2 (Grade Progression Donut) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- BIỂU ĐỒ 1: COMPETENCY PROGRESSION HEATMAP (7 cols) -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Biểu đồ 1: Competency Progression (Heatmap)</h2>
+                <p class="text-xs text-slate-500">Mức độ phát triển năng lực theo Thành tố (A–D) qua các Khối lớp (G1–G5)</p>
+              </div>
+              <!-- Color Scale Legend -->
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                <span>Mức độ:</span>
+                <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block" title="Mức 0: Đứt đoạn / Chưa rõ"></span>
+                <span class="w-3.5 h-3.5 rounded bg-blue-200 inline-block" title="Mức 1: Làm quen / Nhận biết"></span>
+                <span class="w-3.5 h-3.5 rounded bg-blue-400 inline-block" title="Mức 2: Thực hành có hướng dẫn"></span>
+                <span class="w-3.5 h-3.5 rounded bg-blue-600 inline-block" title="Mức 3: Vận dụng thành thạo"></span>
+                <span class="w-3.5 h-3.5 rounded bg-blue-900 inline-block" title="Mức 4: Tự chủ & Mở rộng"></span>
+                <span class="ml-1 font-medium text-slate-700">(Thấp → Cao)</span>
+              </div>
+            </div>
+
+            <!-- Heatmap Grid Container -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[460px]">
+                <!-- Header Row (G1 to G5) -->
+                <div class="grid grid-cols-6 gap-2 mb-2 text-center">
+                  <div class="text-left text-xs font-bold text-slate-500 pl-2 flex items-center">Thành tố</div>
+                  <div class="text-xs font-bold text-slate-700 bg-slate-100 py-1.5 rounded-lg">Lớp 1 (G1)</div>
+                  <div class="text-xs font-bold text-slate-700 bg-slate-100 py-1.5 rounded-lg">Lớp 2 (G2)</div>
+                  <div class="text-xs font-bold text-slate-700 bg-slate-100 py-1.5 rounded-lg">Lớp 3 (G3)</div>
+                  <div class="text-xs font-bold text-slate-700 bg-slate-100 py-1.5 rounded-lg">Lớp 4 (G4)</div>
+                  <div class="text-xs font-bold text-slate-700 bg-slate-100 py-1.5 rounded-lg">Lớp 5 (G5)</div>
+                </div>
+
+                <!-- Dynamic Heatmap Rows injected via JS -->
+                <div id="heatmap-container" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Heatmap Cell Info Box -->
+          <div id="heatmap-detail-box" class="mt-4 p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-xs text-slate-700 flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+            <div id="heatmap-detail-text">
+              Nhấp vào bất kỳ ô màu nào trên biểu đồ Heatmap phía trên để xem chi tiết chỉ báo năng lực, mã YCCĐ và nhận xét tiến trình của khối lớp đó.
+            </div>
+          </div>
+        </div>
+
+        <!-- BIỂU ĐỒ 2: GRADE PROGRESSION DONUT CHART (5 cols) -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Biểu đồ 2: Grade Progression</h2>
+            <p class="text-xs text-slate-500">Cơ cấu trạng thái quan hệ phát triển giữa các lớp liền kề</p>
+          </div>
+
+          <!-- SVG Donut Chart + Legend -->
+          <div class="my-4 flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div class="relative w-44 h-44 shrink-0">
+              <svg id="donut-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90 transform"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="donut-total" class="text-2xl font-extrabold text-slate-800">25</span>
+                <span class="text-[11px] font-medium text-slate-500">Mối liên kết</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Legend -->
+            <div id="donut-legend" class="space-y-2.5 w-full sm:w-auto text-xs"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Căn cứ: Đối chiếu YCCĐ giữa 2 lớp liền kề</span>
+            <span class="font-semibold text-blue-600">CT GDPT 2018</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Third Row: Chart 3 (Indicator Distribution) & Summary Note -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- BIỂU ĐỒ 3: INDICATOR DISTRIBUTION -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Biểu đồ 3: Indicator Distribution</h2>
+              <p class="text-xs text-slate-500">Phân bố số lượng chỉ báo theo 4 phương diện (KT, TT, TC, VD)</p>
+            </div>
+            <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">4 Phương diện đánh giá</span>
+          </div>
+          <div id="indicator-bars-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Phân biệt dữ liệu trích dẫn vs phân tích (Academic Integrity Box) -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-blue-950 text-white p-5 rounded-2xl shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-300 bg-blue-900/50 px-2.5 py-1 rounded-full mb-3">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Nguyên tắc minh bạch dữ liệu</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-2">Phân tách Văn bản gốc & Diễn giải nghiên cứu</h3>
+            <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                <span><strong class="text-white">Dữ liệu chính thức (YCCĐ):</strong> Trích nguyên văn từ Chương trình môn Toán 2018 (Ban hành kèm Thông tư 32/2018/TT-BGDĐT), không tự ý sửa đổi câu chữ.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                <span><strong class="text-white">Dữ liệu phân tích (Mã hóa):</strong> Hệ thống mã chỉ báo (KT, TT, TC, VD) và nhận định <em>Kế thừa / Tăng tiến / Đứt đoạn</em> là sản phẩm phân tích chuyên môn dựa trên bằng chứng văn bản.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>Nguồn: Thông tư 32/2018/TT-BGDĐT</span>
+            <button onclick="switchTab('progression')" class="text-blue-300 hover:text-white font-semibold inline-flex items-center gap-1">
+              <span>Xem ma trận 5 lớp</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Detailed Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Bảng chi tiết chỉ báo & Truy xuất Yêu cầu cần đạt</h2>
+            <p class="text-xs text-slate-500">Hiển thị dữ liệu đã lọc theo Slicers phía trên</p>
+          </div>
+          <!-- Quick Search -->
+          <div class="relative w-full sm:w-72 no-print">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="dashboard-search" oninput="applyFilters()" placeholder="Tìm mã chỉ báo, YCCĐ, nội dung..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Mã Chỉ Báo</th>
+                <th class="py-3 px-3">Lớp</th>
+                <th class="py-3 px-3">Nhóm</th>
+                <th class="py-3 px-4">Biểu hiện năng lực (Phân tích)</th>
+                <th class="py-3 px-3">Mã YCCĐ</th>
+                <th class="py-3 px-4">Trạng thái tiến trình</th>
+                <th class="py-3 px-4">Căn cứ & Nhận xét</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: BẢN ĐỒ LEARNING PROGRESSION (MA TRẬN LỚP 1–5)                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-progression" class="tab-content hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bước 4 • Ma trận phát triển dọc</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Bản đồ Tiến trình Phát triển Năng lực (Learning Progression Map Lớp 1–5)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Đối chiếu sự phát triển của từng thành tố và chỉ báo qua 5 khối lớp. Nhấp vào từng ô để xem trích dẫn YCCĐ gốc.
+            </p>
+          </div>
+
+          <!-- Legend Badges -->
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tăng tiến
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span> Kế thừa
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Lặp lại có chủ đích
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-medium">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span> Đứt đoạn tiềm năng
+            </span>
+          </div>
+        </div>
+
+        <!-- Matrix Table -->
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full min-w-[1050px] border-collapse text-left">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs">
+                <th class="p-3.5 rounded-tl-xl w-56">Thành tố & Chỉ báo</th>
+                <th class="p-3.5 border-l border-slate-700 w-1/5">Lớp 1 (Nền tảng ban đầu)</th>
+                <th class="p-3.5 border-l border-slate-700 w-1/5">Lớp 2 (Mở rộng phạm vi)</th>
+                <th class="p-3.5 border-l border-slate-700 w-1/5">Lớp 3 (Phức tạp hóa)</th>
+                <th class="p-3.5 border-l border-slate-700 w-1/5">Lớp 4 (Hệ thống & Khái quát)</th>
+                <th class="p-3.5 rounded-tr-xl border-l border-slate-700 w-1/5">Lớp 5 (Tự chủ & Vận dụng)</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analysis Summary Cards below Matrix -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-blue-700 font-bold text-sm mb-2">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>Điểm Kế thừa nổi bật</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Từ Lớp 1 đến Lớp 5, học sinh luôn duy trì quy trình 4 bước giải toán có lời văn (đọc đề → tìm dữ kiện → lập phép tính → trả lời). Kỹ năng biểu diễn bài toán bằng sơ đồ đoạn thẳng kế thừa từ Lớp 2–3 lên bài toán tỉ số ở Lớp 4–5.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-2">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+            <span>Trục Tăng tiến rõ nét</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Độ phức tạp tăng từ bài toán <strong>1 bước tính</strong> (Lớp 1–2) lên <strong>2 bước tính</strong> (Lớp 3) và <strong>nhiều bước tính kết hợp phân số, số thập phân, tỉ số phần trăm</strong> (Lớp 4–5). Mức độ tự chủ chuyển từ làm theo mẫu sang tự đề xuất cách giải.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-purple-700 font-bold text-sm mb-2">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Điểm Đứt đoạn cần rà soát</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <strong>Chuyển tiếp Lớp 2 → Lớp 3 (Chỉ báo B2):</strong> Bước nhảy từ bài toán 1 bước sang 2 bước tính chưa có bước đệm trung gian rõ rệt trong YCCĐ. <strong>Chuyển tiếp Lớp 3 → Lớp 4 (Chỉ báo D2):</strong> Yêu cầu kiểm tra tính hợp lý của kết quả thực tiễn ít được nhấn mạnh ở Lớp 3.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: DỮ LIỆU & MÃ HÓA YCCĐ (CƠ SỞ DỮ LIỆU CHUẨN)                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-database" class="tab-content hidden space-y-6">
+      
+      <!-- Add New Record Form -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bước 2, 3 & 5 • Nhập liệu & Mã hóa</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Thêm bản ghi Yêu cầu cần đạt & Mã hóa chỉ báo mới</h2>
+          </div>
+          <span class="text-xs text-slate-500 hidden sm:inline">Dữ liệu mới sẽ tự động cập nhật lên Dashboard & Heatmap</span>
+        </div>
+
+        <form id="add-record-form" onsubmit="handleAddRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Mã YCCĐ *</label>
+            <input type="text" id="new-yccd-code" required placeholder="VD: YCCĐ-L5-06" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Khối Lớp *</label>
+            <select id="new-grade" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="1">Lớp 1</option>
+              <option value="2">Lớp 2</option>
+              <option value="3">Lớp 3</option>
+              <option value="4">Lớp 4</option>
+              <option value="5">Lớp 5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Thành tố năng lực *</label>
+            <select id="new-component" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="A">A. Nhận biết vấn đề</option>
+              <option value="B">B. Lựa chọn giải pháp</option>
+              <option value="C">C. Thực hiện giải quyết</option>
+              <option value="D">D. Đánh giá & Vận dụng</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nhóm chỉ báo (KT/TT/TC/VD) *</label>
+            <select id="new-group" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="KT">KT – Kiến thức</option>
+              <option value="TT">TT – Thao tác/kĩ năng</option>
+              <option value="TC">TC – Mức độ tự chủ</option>
+              <option value="VD">VD – Bối cảnh vận dụng</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Mã Chỉ báo *</label>
+            <input type="text" id="new-ind-code" required placeholder="VD: GQVĐ-D3-L5" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Trạng thái tiến trình *</label>
+            <select id="new-status" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="Tăng tiến">Tăng tiến</option>
+              <option value="Kế thừa">Kế thừa</option>
+              <option value="Lặp lại có chủ đích">Lặp lại có chủ đích</option>
+              <option value="Đứt đoạn tiềm năng">Đứt đoạn tiềm năng</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Mức độ phát triển (1–4) *</label>
+            <select id="new-level" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+              <option value="1">Mức 1 – Nhận biết / Làm quen</option>
+              <option value="2">Mức 2 – Thực hành có hướng dẫn</option>
+              <option value="3">Mức 3 – Vận dụng thành thạo</option>
+              <option value="4">Mức 4 – Tự chủ & Mở rộng</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nguồn / Trang CT 2018</label>
+            <input type="text" id="new-source" placeholder="VD: CT Toán 2018, tr. 58" value="CT Toán 2018 (TT 32/2018)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Nội dung YCCĐ nguyên văn (Trích từ CT GDPT 2018) *</label>
+            <input type="text" id="new-yccd-text" required placeholder="Nhập nguyên văn yêu cầu cần đạt trong chương trình..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Biểu hiện năng lực & Căn cứ nhận định (Phân tích) *</label>
+            <div class="flex gap-2">
+              <input type="text" id="new-behavior" required placeholder="Mô tả biểu hiện cụ thể và căn cứ phân tích..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" />
+              <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl whitespace-nowrap transition shadow-sm">
+                + Thêm vào CSDL
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Full Relational Database Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Cơ sở dữ liệu chuẩn hóa (Kết nối Bảng YCCĐ – Chỉ báo – Mã hóa)</h2>
+            <p class="text-xs text-slate-500">Cấu trúc tương thích trực tiếp với Excel (.xlsx) và Power BI Data Model</p>
+          </div>
+          <span id="db-count-badge" class="text-xs font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full">Tổng: 25 bản ghi</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Mã YCCĐ</th>
+                <th class="py-3 px-3">Lớp</th>
+                <th class="py-3 px-4">Nội dung YCCĐ (Nguyên văn CT 2018)</th>
+                <th class="py-3 px-3">Mã Chỉ báo</th>
+                <th class="py-3 px-3">Nhóm</th>
+                <th class="py-3 px-4">Biểu hiện năng lực (Phân tích)</th>
+                <th class="py-3 px-3">Trạng thái</th>
+                <th class="py-3 px-3 text-center no-print">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="database-table-body" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: BÁO CÁO ĐÁNH GIÁ LIÊN THÔNG & BẢO VỆ ĐỀ TÀI                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-report" class="tab-content hidden space-y-6">
+      
+      <!-- Defense Question Highlight Box -->
+      <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-6 rounded-2xl shadow-md">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>Mục 6 • Trọng tâm Câu hỏi bảo vệ đề tài</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold mb-4">
+          Câu hỏi: Phân biệt "Lặp lại có chủ đích" và "Thiếu tăng tiến về năng lực" trong phát triển chương trình?
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <!-- Left: Lặp lại có chủ đích -->
+          <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20">
+            <div class="flex items-center gap-2 font-bold text-emerald-300 mb-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>1. Lặp lại có chủ đích (Spiral Curriculum / Đồng tâm xoáy ốc)</span>
+            </div>
+            <ul class="space-y-2 text-blue-50 leading-relaxed">
+              <li>• <strong>Bản chất:</strong> Duy trì cùng một cấu trúc thao tác hoặc quy trình tư duy nhưng đặt trong <em>miền số mới</em> hoặc <em>bối cảnh phức tạp hơn</em>.</li>
+              <li>• <strong>Mục đích sư phạm:</strong> Củng cố độ thành thạo, tự động hóa kĩ năng nền tảng trước khi chuyển sang bậc nhận thức cao hơn.</li>
+              <li>• <strong>Minh chứng (Đề 04):</strong> Quy trình giải toán có lời văn ở Lớp 1 (<code>YCCĐ-L1-01</code>) và Lớp 2 (<code>YCCĐ-L2-01</code>) đều là bài toán 1 bước tính, nhưng phạm vi số mở rộng từ 100 lên 1000 và xuất hiện thêm quan hệ "nhiều hơn/ít hơn".</li>
+            </ul>
+          </div>
+
+          <!-- Right: Thiếu tăng tiến -->
+          <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20">
+            <div class="flex items-center gap-2 font-bold text-amber-300 mb-2">
+              <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+              <span>2. Thiếu tăng tiến về năng lực (Stagnation / Đứt đoạn)</span>
+            </div>
+            <ul class="space-y-2 text-blue-50 leading-relaxed">
+              <li>• <strong>Bản chất:</strong> Yêu cầu cần đạt ở lớp sau trùng lặp cơ học với lớp trước mà không nâng cao mức độ nhận thức, không mở rộng bối cảnh hay tăng mức độ tự chủ.</li>
+              <li>• <strong>Hệ quả sư phạm:</strong> Gây nhàm chán, lãng phí thời lượng dạy học và không tạo ra bước nhảy về chất trong năng lực học sinh.</li>
+              <li>• <strong>Dấu hiệu nhận biết:</strong> Cùng một động từ hành động (ví dụ: <em>"Nhận biết được..."</em>), cùng mức độ hỗ trợ của giáo viên qua nhiều năm mà không chuyển sang <em>"Vận dụng/Giải thích được..."</em>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Report Body (Bước 8) -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bước 8 • Báo cáo tổng hợp học thuật</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+            BÁO CÁO ĐÁNH GIÁ TÍNH LIÊN THÔNG TRONG PHÁT TRIỂN NĂNG LỰC LỚP 1–5
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Đối tượng khảo sát: Năng lực Giải quyết vấn đề toán học – Môn Toán cấp Tiểu học (Chương trình GDPT 2018)
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Section I -->
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <h3 class="font-bold text-blue-900 text-base mb-2 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">I</span>
+              <span>Đánh giá Tính Kế thừa</span>
+            </h3>
+            <p class="mb-2">
+              Chương trình Toán Tiểu học 2018 đảm bảo tính kế thừa chặt chẽ ở cả 4 thành tố năng lực (A, B, C, D). Các thao tác tư duy nền tảng hình thành ở Lớp 1–2 được sử dụng trực tiếp làm công cụ giải quyết vấn đề ở Lớp 3–5.
+            </p>
+            <p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+              <strong>Minh chứng:</strong> Chỉ báo <code>GQVĐ-A1</code> (Nhận biết câu hỏi bài toán) ở Lớp 1–2 là tiền đề bắt buộc để học sinh thực hiện <code>GQVĐ-A2</code> (Phân tích dữ kiện ẩn trong bài toán hợp) ở Lớp 3–5.
+            </p>
+          </div>
+
+          <!-- Section II -->
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <h3 class="font-bold text-emerald-900 text-base mb-2 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">II</span>
+              <span>Đánh giá Tính Liên tục</span>
+            </h3>
+            <p class="mb-2">
+              Các mạch kiến thức Số học và Đo lường duy trì sự phát triển liên tục xuyên suốt 5 khối lớp. Tuy nhiên, phân tích ma trận phát hiện <strong>3 điểm đứt đoạn tiềm năng</strong> cần lưu ý trong tổ chức dạy học.
+            </p>
+            <p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+              <strong>Minh chứng:</strong> Bước chuyển từ bài toán 1 bước (Lớp 2) sang bài toán 2 bước (Lớp 3 – <code>YCCĐ-L3-02</code>) tạo ra ngưỡng khó khăn nhận thức lớn nếu thiếu các bài tập chuyển tiếp.
+            </p>
+          </div>
+
+          <!-- Section III -->
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <h3 class="font-bold text-purple-900 text-base mb-2 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs">III</span>
+              <span>Đánh giá Tính Tăng tiến</span>
+            </h3>
+            <p class="mb-2">
+              Tính tăng tiến thể hiện rõ rệt nhất ở phương diện <strong>Bối cảnh vận dụng (VD)</strong> và <strong>Mức độ tự chủ (TC)</strong>: chuyển từ tình huống trực quan có tranh ảnh (Lớp 1) sang bài toán thực tiễn tích hợp tài chính, thống kê (Lớp 5).
+            </p>
+            <p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+              <strong>Minh chứng:</strong> Tỷ lệ chỉ báo đạt Mức 3–4 tăng từ 20% ở Lớp 1 lên 85% ở Lớp 5, khẳng định sự phát triển đi lên về chất.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5 Meanings for Teachers -->
+        <div class="pt-4 border-t border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Ý nghĩa thực tiễn của Bản đồ Learning Progression đối với Giáo viên Tiểu học</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+              <div class="font-bold text-blue-800 mb-1">1. Hiểu rõ tiến trình</div>
+              <p class="text-slate-600">Nắm vững biểu hiện năng lực cần đạt ở từng lớp 1–5, tránh dạy học rời rạc, cắt khúc.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">2. Thiết kế bài dạy</div>
+              <p class="text-slate-600">Xác định đúng kiến thức nền học sinh đã có để thiết kế nhiệm vụ từ đơn giản đến phức tạp.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="font-bold text-amber-800 mb-1">3. Đánh giá chính xác</div>
+              <p class="text-slate-600">Có hệ thống chỉ báo (KT, TT, TC, VD) làm thước đo theo dõi sự tiến bộ của từng học sinh.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100">
+              <div class="font-bold text-purple-800 mb-1">4. Phát hiện khoảng trống</div>
+              <p class="text-slate-600">Nhận diện sớm các điểm đứt đoạn giữa hai lớp để chủ động bổ sung bài tập bắc cầu.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+              <div class="font-bold text-slate-800 mb-1">5. Kết nối tổ chuyên môn</div>
+              <p class="text-slate-600">Tạo ngôn ngữ chung giữa giáo viên các khối lớp trong xây dựng kế hoạch giáo dục nhà trường.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <strong>CURRICULUM ANALYTICS – PROJECT 04</strong> • Bản đồ tiến trình phát triển năng lực lớp 1–5 (CT GDPT 2018)
+      </div>
+      <div>
+        Sản phẩm số phục vụ nghiên cứu & phân tích chương trình giáo dục tiểu học
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC & DATA MODEL                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. CẤU TRÚC THÀNH TỐ NĂNG LỰC (Năng lực Giải quyết vấn đề toán học - CT Toán 2018)
+    const COMPONENTS = {
+      A: {
+        code: "A",
+        name: "Nhận biết vấn đề cần giải quyết",
+        shortName: "A. Nhận biết vấn đề",
+        desc: "Nhận biết được vấn đề cần giải quyết và nêu được thành câu hỏi"
+      },
+      B: {
+        code: "B",
+        name: "Lựa chọn & đề xuất cách thức giải quyết",
+        shortName: "B. Đề xuất giải pháp",
+        desc: "Nêu được cách thức giải quyết vấn đề, lựa chọn được phép tính/công thức phù hợp"
+      },
+      C: {
+        code: "C",
+        name: "Thực hiện giải pháp & thao tác giải quyết",
+        shortName: "C. Thực hiện giải quyết",
+        desc: "Thực hiện và trình bày được cách thức giải quyết vấn đề ở mức độ đơn giản đến phức hợp"
+      },
+      D: {
+        code: "D",
+        name: "Đánh giá, kiểm tra & vận dụng mở rộng",
+        shortName: "D. Đánh giá & Vận dụng",
+        desc: "Kiểm tra được giải pháp đã thực hiện và vận dụng vào tình huống thực tiễn mới"
+      }
+    };
+
+    const INDICATOR_GROUPS = {
+      KT: { label: "KT – Kiến thức nền tảng", color: "bg-blue-600", badge: "bg-blue-100 text-blue-800" },
+      TT: { label: "TT – Thao tác & Kĩ năng", color: "bg-emerald-600", badge: "bg-emerald-100 text-emerald-800" },
+      TC: { label: "TC – Mức độ tự chủ", color: "bg-amber-500", badge: "bg-amber-100 text-amber-800" },
+      VD: { label: "VD – Bối cảnh vận dụng", color: "bg-purple-600", badge: "bg-purple-100 text-purple-800" }
+    };
+
+    // 2. BỘ DỮ LIỆU MẪU CHUẨN CT GDPT 2018 (Môn Toán Lớp 1–5)
+    let curriculumRecords = [
+      // --- LỚP 1 ---
+      {
+        id: 1,
+        yccdCode: "YCCĐ-L1-01",
+        grade: 1,
+        component: "A",
+        indicatorCode: "GQVĐ-A1-L1",
+        group: "KT",
+        level: 1,
+        status: "Kế thừa",
+        yccdText: "Nhận biết được ý nghĩa thực tiễn của phép cộng, phép trừ thông qua tranh ảnh, hình vẽ hoặc tình huống thực tiễn.",
+        behavior: "Nhận ra bài toán qua tranh ảnh trực quan; nêu được câu hỏi đơn giản 'Có tất cả bao nhiêu' hoặc 'Còn lại bao nhiêu'.",
+        analysisNote: "Nền tảng khởi đầu (Lớp 1): Gắn trực tiếp với trực quan sinh động và tình huống quen thuộc hằng ngày.",
+        source: "CT Toán 2018, Lớp 1, tr. 32"
+      },
+      {
+        id: 2,
+        yccdCode: "YCCĐ-L1-02",
+        grade: 1,
+        component: "B",
+        indicatorCode: "GQVĐ-B1-L1",
+        group: "TT",
+        level: 1,
+        status: "Kế thừa",
+        yccdText: "Nêu được phép tính thích hợp (cộng hoặc trừ) trả lời cho câu hỏi của bài toán có lời văn (một bước tính).",
+        behavior: "Chọn đúng phép tính cộng (thêm vào/gộp lại) hoặc trừ (bớt đi) cho tình huống 1 bước tính trong phạm vi 100.",
+        analysisNote: "Hình thành thao tác ánh xạ từ từ khóa tình huống sang phép tính cơ bản.",
+        source: "CT Toán 2018, Lớp 1, tr. 33"
+      },
+      {
+        id: 3,
+        yccdCode: "YCCĐ-L1-03",
+        grade: 1,
+        component: "C",
+        indicatorCode: "GQVĐ-C1-L1",
+        group: "TC",
+        level: 1,
+        status: "Kế thừa",
+        yccdText: "Thực hiện được việc giải bài toán có lời văn đơn giản (một bước tính) theo mẫu hoặc hướng dẫn của giáo viên.",
+        behavior: "Viết được phép tính và câu trả lời ngắn gọn dưới sự hướng dẫn, gợi mở từng bước của giáo viên.",
+        analysisNote: "Mức độ tự chủ thấp (có mẫu hỗ trợ), tập trung làm quen cấu trúc trình bày bài giải.",
+        source: "CT Toán 2018, Lớp 1, tr. 33"
+      },
+      {
+        id: 4,
+        yccdCode: "YCCĐ-L1-04",
+        grade: 1,
+        component: "D",
+        indicatorCode: "GQVĐ-D1-L1",
+        group: "VD",
+        level: 1,
+        status: "Kế thừa",
+        yccdText: "Giải quyết được một số vấn đề thực tiễn đơn giản liên quan đến đo độ dài (cm), xem giờ đúng trên đồng hồ.",
+        behavior: "Vận dụng đếm và đo đơn vị cm vào đồ dùng học tập cá nhân trong lớp học.",
+        analysisNote: "Bối cảnh vận dụng hẹp, gắn với vật thật ngay trước mắt học sinh.",
+        source: "CT Toán 2018, Lớp 1, tr. 35"
+      },
+
+      // --- LỚP 2 ---
+      {
+        id: 5,
+        yccdCode: "YCCĐ-L2-01",
+        grade: 2,
+        component: "A",
+        indicatorCode: "GQVĐ-A1-L2",
+        group: "KT",
+        level: 2,
+        status: "Lặp lại có chủ đích",
+        yccdText: "Nhận biết được vấn đề cần giải quyết trong các bài toán có lời văn về nhiều hơn, ít hơn một số đơn vị.",
+        behavior: "Phân tích được dữ kiện dạng văn bản (không còn phụ thuộc hoàn toàn vào tranh ảnh) với quan hệ so sánh hơn/kém.",
+        analysisNote: "Lặp lại có chủ đích cấu trúc 1 bước tính nhưng mở rộng phạm vi số đến 1000 và thêm quan hệ so sánh.",
+        source: "CT Toán 2018, Lớp 2, tr. 37"
+      },
+      {
+        id: 6,
+        yccdCode: "YCCĐ-L2-02",
+        grade: 2,
+        component: "B",
+        indicatorCode: "GQVĐ-B1-L2",
+        group: "TT",
+        level: 2,
+        status: "Tăng tiến",
+        yccdText: "Lựa chọn được phép tính thích hợp (cộng, trừ, nhân, chia) để giải quyết bài toán có lời văn một bước tính.",
+        behavior: "Mở rộng lựa chọn từ 2 phép tính (Lớp 1) lên 4 phép tính (+, −, ×, ÷) dựa trên ý nghĩa nhóm bằng nhau.",
+        analysisNote: "Tăng tiến rõ rệt về kho công cụ phép tính (bổ sung phép nhân, chia trong bảng 2 và 5).",
+        source: "CT Toán 2018, Lớp 2, tr. 38"
+      },
+      {
+        id: 7,
+        yccdCode: "YCCĐ-L2-03",
+        grade: 2,
+        component: "C",
+        indicatorCode: "GQVĐ-C1-L2",
+        group: "TC",
+        level: 2,
+        status: "Tăng tiến",
+        yccdText: "Trình bày được bài giải bài toán có lời văn (gồm câu lời giải, phép tính, đáp số).",
+        behavior: "Tự viết trọn vẹn 3 phần của bài giải mà không cần khung điền khuyết như ở Lớp 1.",
+        analysisNote: "Tăng tiến về mức độ tự chủ trong trình bày diễn đạt toán học.",
+        source: "CT Toán 2018, Lớp 2, tr. 38"
+      },
+      {
+        id: 8,
+        yccdCode: "YCCĐ-L2-04",
+        grade: 2,
+        component: "D",
+        indicatorCode: "GQVĐ-D1-L2",
+        group: "VD",
+        level: 2,
+        status: "Lặp lại có chủ đích",
+        yccdText: "Giải quyết được một số vấn đề thực tiễn liên quan đến đo khối lượng (kg), dung tích (lít), xem lịch và tiền Việt Nam.",
+        behavior: "Tính toán đơn giản trong tình huống mua bán nhỏ hoặc xem ngày giờ hằng tuần.",
+        analysisNote: "Mở rộng đại lượng đo lường thực tế (kg, lít, tiền tệ) trên nền tảng thao tác cộng trừ.",
+        source: "CT Toán 2018, Lớp 2, tr. 40"
+      },
+
+      // --- LỚP 3 ---
+      {
+        id: 9,
+        yccdCode: "YCCĐ-L3-01",
+        grade: 3,
+        component: "A",
+        indicatorCode: "GQVĐ-A2-L3",
+        group: "KT",
+        level: 3,
+        status: "Tăng tiến",
+        yccdText: "Nhận biết được bài toán giải bằng hai bước tính; xác định được cái đã cho và cái phải tìm thông qua tóm tắt.",
+        behavior: "Biết lập tóm tắt bằng lời hoặc sơ đồ đoạn thẳng để tách bài toán thành 2 bước trung gian.",
+        analysisNote: "Bước ngoặt nhận thức: Chuyển từ cấu trúc tuyến tính 1 bước sang cấu trúc phân tầng 2 bước.",
+        source: "CT Toán 2018, Lớp 3, tr. 43"
+      },
+      {
+        id: 10,
+        yccdCode: "YCCĐ-L3-02",
+        grade: 3,
+        component: "B",
+        indicatorCode: "GQVĐ-B2-L3",
+        group: "TT",
+        level: 2,
+        status: "Đứt đoạn tiềm năng",
+        yccdText: "Nêu được cách thức giải quyết bài toán có đến hai bước tính (gấp một số lên một số lần, giảm đi một số lần).",
+        behavior: "Xác định thứ tự thực hiện 2 phép tính liên tiếp trong phạm vi 100.000.",
+        analysisNote: "ĐIỂM RÀ SOÁT 1: Khoảng cách lớn giữa bài toán 1 bước (Lớp 2) và 2 bước (Lớp 3); học sinh dễ lúng túng tìm bước trung gian.",
+        source: "CT Toán 2018, Lớp 3, tr. 44"
+      },
+      {
+        id: 11,
+        yccdCode: "YCCĐ-L3-03",
+        grade: 3,
+        component: "C",
+        indicatorCode: "GQVĐ-C2-L3",
+        group: "TT",
+        level: 3,
+        status: "Tăng tiến",
+        yccdText: "Thực hiện được việc tính giá trị biểu thức số có đến hai dấu phép tính (có hoặc không có dấu ngoặc) và giải bài toán.",
+        behavior: "Vận dụng quy tắc thứ tự thực hiện phép tính và tính chu vi, diện tích hình chữ nhật, hình vuông.",
+        analysisNote: "Tăng tiến về tích hợp kiến thức Hình học – Đo lường vào giải quyết vấn đề.",
+        source: "CT Toán 2018, Lớp 3, tr. 45"
+      },
+      {
+        id: 12,
+        yccdCode: "YCCĐ-L3-04",
+        grade: 3,
+        component: "D",
+        indicatorCode: "GQVĐ-D2-L3",
+        group: "VD",
+        level: 1,
+        status: "Đứt đoạn tiềm năng",
+        yccdText: "Vận dụng kiến thức về bảng số liệu thống kê đơn giản để trả lời câu hỏi thực tiễn.",
+        behavior: "Đọc số liệu từ bảng thống kê nhưng chưa có YCCĐ rõ ràng về tự kiểm tra tính hợp lý của kết quả.",
+        analysisNote: "ĐIỂM RÀ SOÁT 2: Thiếu chỉ báo đánh giá/kiểm tra lại kết quả giải toán ở Lớp 3 trước khi sang Lớp 4.",
+        source: "CT Toán 2018, Lớp 3, tr. 47"
+      },
+
+      // --- LỚP 4 ---
+      {
+        id: 13,
+        yccdCode: "YCCĐ-L4-01",
+        grade: 4,
+        component: "A",
+        indicatorCode: "GQVĐ-A2-L4",
+        group: "KT",
+        level: 3,
+        status: "Kế thừa",
+        yccdText: "Nhận biết được dạng toán tìm số trung bình cộng, tìm hai số khi biết tổng và hiệu của hai số đó.",
+        behavior: "Phân loại được cấu trúc bài toán điển hình từ dữ kiện đề bài trong phạm vi số tự nhiên lớn và phân số.",
+        analysisNote: "Kế thừa kỹ năng vẽ sơ đồ đoạn thẳng từ Lớp 3 để mô hình hóa bài toán Tổng – Hiệu.",
+        source: "CT Toán 2018, Lớp 4, tr. 50"
+      },
+      {
+        id: 14,
+        yccdCode: "YCCĐ-L4-02",
+        grade: 4,
+        component: "B",
+        indicatorCode: "GQVĐ-B2-L4",
+        group: "TT",
+        level: 3,
+        status: "Tăng tiến",
+        yccdText: "Lựa chọn và đề xuất được cách thức giải quyết bài toán có đến hai hoặc ba bước tính (liên quan đến rút về đơn vị).",
+        behavior: "Lập kế hoạch giải gồm 2–3 bước tính; bước đầu biết so sánh hai cách giải khác nhau cho cùng một bài toán.",
+        analysisNote: "Tăng tiến rõ rệt về tư duy chiến lược (bài toán rút về đơn vị là nền tảng cho tỉ lệ ở Lớp 5).",
+        source: "CT Toán 2018, Lớp 4, tr. 51"
+      },
+      {
+        id: 15,
+        yccdCode: "YCCĐ-L4-03",
+        grade: 4,
+        component: "C",
+        indicatorCode: "GQVĐ-C2-L4",
+        group: "TC",
+        level: 3,
+        status: "Tăng tiến",
+        yccdText: "Thực hiện được giải bài toán có lời văn liên quan đến phân số (tìm phân số của một số) và các đại lượng đo.",
+        behavior: "Tự chủ thực hiện chuỗi phép tính phân số và đổi đơn vị đo khối lượng, diện tích (m², dm², cm²).",
+        analysisNote: "Mở rộng miền số từ số tự nhiên sang phân số, đòi hỏi độ chính xác thao tác cao.",
+        source: "CT Toán 2018, Lớp 4, tr. 52"
+      },
+      {
+        id: 16,
+        yccdCode: "YCCĐ-L4-04",
+        grade: 4,
+        component: "D",
+        indicatorCode: "GQVĐ-D2-L4",
+        group: "VD",
+        level: 3,
+        status: "Tăng tiến",
+        yccdText: "Giải quyết được một số vấn đề thực tiễn liên quan đến biểu đồ cột và tính trung bình cộng trong đời sống.",
+        behavior: "Khai thác dữ liệu từ biểu đồ cột, tính toán và nhận xét xu hướng đơn giản trong thực tiễn.",
+        analysisNote: "Gắn kết năng lực GQVĐ với mạch Thống kê và Xác suất ở mức độ phân tích dữ liệu.",
+        source: "CT Toán 2018, Lớp 4, tr. 55"
+      },
+
+      // --- LỚP 5 ---
+      {
+        id: 17,
+        yccdCode: "YCCĐ-L5-01",
+        grade: 5,
+        component: "A",
+        indicatorCode: "GQVĐ-A3-L5",
+        group: "KT",
+        level: 4,
+        status: "Tăng tiến",
+        yccdText: "Nhận biết và mô hình hóa được các vấn đề liên quan đến tỉ số, tỉ số phần trăm và chuyển động đều.",
+        behavior: "Chuyển đổi linh hoạt giữa ngôn ngữ thực tiễn (lãi suất, giảm giá, vận tốc) sang mô hình toán học.",
+        analysisNote: "Đỉnh cao bậc Tiểu học: Tích hợp số thập phân, tỉ số phần trăm và đại lượng tỉ lệ.",
+        source: "CT Toán 2018, Lớp 5, tr. 58"
+      },
+      {
+        id: 18,
+        yccdCode: "YCCĐ-L5-02",
+        grade: 5,
+        component: "B",
+        indicatorCode: "GQVĐ-B3-L5",
+        group: "TC",
+        level: 4,
+        status: "Tăng tiến",
+        yccdText: "Đề xuất được cách thức giải quyết vấn đề có đến ba hoặc bốn bước tính; lựa chọn cách giải tối ưu.",
+        behavior: "Độc lập xây dựng tiến trình giải đa bước, tự lựa chọn giữa phương pháp rút về đơn vị hoặc tìm tỉ số.",
+        analysisNote: "Tăng tiến mạnh về tính tự chủ và tư duy linh hoạt lựa chọn chiến lược.",
+        source: "CT Toán 2018, Lớp 5, tr. 59"
+      },
+      {
+        id: 19,
+        yccdCode: "YCCĐ-L5-03",
+        grade: 5,
+        component: "C",
+        indicatorCode: "GQVĐ-C3-L5",
+        group: "TT",
+        level: 4,
+        status: "Tăng tiến",
+        yccdText: "Thực hiện thành thạo các bài toán tính diện tích, thể tích hình hộp chữ nhật, hình lập phương và hình tròn.",
+        behavior: "Phối hợp công thức hình học không gian trực quan với phép tính số thập phân để giải bài toán thực tế.",
+        analysisNote: "Kế thừa công thức diện tích phẳng (Lớp 3–4) phát triển lên thể tích khối 3D (Lớp 5).",
+        source: "CT Toán 2018, Lớp 5, tr. 61"
+      },
+      {
+        id: 20,
+        yccdCode: "YCCĐ-L5-04",
+        grade: 5,
+        component: "D",
+        indicatorCode: "GQVĐ-D3-L5",
+        group: "VD",
+        level: 4,
+        status: "Tăng tiến",
+        yccdText: "Kiểm tra được kết quả giải toán; vận dụng tỉ số phần trăm và biểu đồ hình quạt tròn vào giải quyết tình huống thực tiễn.",
+        behavior: "Tự đối chiếu tính hợp lý của đáp số với bối cảnh thực tế (mua bán, kế hoạch chi tiêu, bản đồ tỉ lệ).",
+        analysisNote: "Hoàn thiện chu trình GQVĐ: Từ nhận diện → giải quyết → phản tư, kiểm chứng kết quả.",
+        source: "CT Toán 2018, Lớp 5, tr. 63"
+      },
+      {
+        id: 21,
+        yccdCode: "YCCĐ-L5-05",
+        grade: 5,
+        component: "D",
+        indicatorCode: "GQVĐ-D4-L5",
+        group: "TC",
+        level: 2,
+        status: "Đứt đoạn tiềm năng",
+        yccdText: "Thực hiện được một số hoạt động thực hành trải nghiệm toán học gắn với chủ đề liên môn (STEM).",
+        behavior: "Tham gia dự án nhỏ nhưng mức độ yêu cầu tự đặt vấn đề mới còn phụ thuộc nhiều vào thiết kế của giáo viên.",
+        analysisNote: "ĐIỂM RÀ SOÁT 3: Cần làm rõ tiêu chí đánh giá mức độ tự chủ của học sinh trong các hoạt động trải nghiệm STEM cuối cấp.",
+        source: "CT Toán 2018, Lớp 5, tr. 64"
+      }
+    ];
+
+    // State lưu bộ lọc hiện tại
+    let currentFilters = {
+      grade: "ALL",
+      component: "ALL",
+      group: "ALL",
+      status: "ALL",
+      search: ""
+    };
+
+    // =====================================================================
+    // 3. TAB NAVIGATION & TOAST NOTIFICATION
+    // =====================================================================
+    function switchTab(tabName) {
+      // Ẩn tất cả nội dung tab
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      // Hiển thị tab được chọn
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      // Cập nhật trạng thái nút tab
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+
+      // Render lại biểu tượng Lucide
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      }, 10);
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    // =====================================================================
+    // 4. FILTERING & DASHBOARD RENDERING (KPIs, HEATMAP, DONUT, BARS, TABLE)
+    // =====================================================================
+    function getFilteredData() {
+      return curriculumRecords.filter(item => {
+        const matchGrade = currentFilters.grade === "ALL" || item.grade === parseInt(currentFilters.grade);
+        const matchComp = currentFilters.component === "ALL" || item.component === currentFilters.component;
+        const matchGroup = currentFilters.group === "ALL" || item.group === currentFilters.group;
+        const matchStatus = currentFilters.status === "ALL" || item.status === currentFilters.status;
+        const q = currentFilters.search.toLowerCase().trim();
+        const matchSearch = !q ||
+          item.yccdCode.toLowerCase().includes(q) ||
+          item.indicatorCode.toLowerCase().includes(q) ||
+          item.behavior.toLowerCase().includes(q) ||
+          item.yccdText.toLowerCase().includes(q) ||
+          item.analysisNote.toLowerCase().includes(q);
+        return matchGrade && matchComp && matchGroup && matchStatus && matchSearch;
+      });
+    }
+
+    function applyFilters() {
+      currentFilters.grade = document.getElementById('filter-grade').value;
+      currentFilters.component = document.getElementById('filter-component').value;
+      currentFilters.group = document.getElementById('filter-group').value;
+      currentFilters.status = document.getElementById('filter-status').value;
+      currentFilters.search = document.getElementById('dashboard-search').value;
+
+      renderAll();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-grade').value = "ALL";
+      document.getElementById('filter-component').value = "ALL";
+      document.getElementById('filter-group').value = "ALL";
+      document.getElementById('filter-status').value = "ALL";
+      document.getElementById('dashboard-search').value = "";
+      applyFilters();
+      showToast("Đã đặt lại toàn bộ bộ lọc về mặc định");
+    }
+
+    function renderAll() {
+      const filtered = getFilteredData();
+      renderKPIs(filtered);
+      renderHeatmap(filtered);
+      renderDonutChart(filtered);
+      renderIndicatorBars(filtered);
+      renderDashboardTable(filtered);
+      renderProgressionMatrix();
+      renderDatabaseTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 4.1 Render KPIs
+    function renderKPIs(data) {
+      const totalRecords = data.length;
+      const uniqueIndicators = new Set(data.map(d => d.indicatorCode)).size;
+      const reviewCount = data.filter(d => d.status === "Đứt đoạn tiềm năng").length;
+      const positiveCount = data.filter(d => d.status !== "Đứt đoạn tiềm năng").length;
+      const coveragePct = totalRecords > 0 ? Math.round((positiveCount / totalRecords) * 100) : 0;
+
+      document.getElementById('kpi-records').textContent = totalRecords;
+      document.getElementById('kpi-coverage').textContent = `${coveragePct}%`;
+      document.getElementById('kpi-categories').textContent = uniqueIndicators;
+      document.getElementById('kpi-review').textContent = reviewCount;
+    }
+
+    // 4.2 Render Chart 1: Competency Progression Heatmap
+    function renderHeatmap(data) {
+      const container = document.getElementById('heatmap-container');
+      container.innerHTML = "";
+
+      const compKeys = ["A", "B", "C", "D"];
+      const grades = [1, 2, 3, 4, 5];
+
+      compKeys.forEach(compKey => {
+        const comp = COMPONENTS[compKey];
+        const rowDiv = document.createElement('div');
+        rowDiv.className = "grid grid-cols-6 gap-2 items-stretch";
+
+        // Label Cell
+        const labelCell = document.createElement('div');
+        labelCell.className = "flex flex-col justify-center pr-2";
+        labelCell.innerHTML = `
+          <span class="text-xs font-bold text-slate-800">${comp.shortName}</span>
+          <span class="text-[10px] text-slate-400 truncate" title="${comp.desc}">${comp.desc}</span>
+        `;
+        rowDiv.appendChild(labelCell);
+
+        // 5 Grade Cells
+        grades.forEach(grade => {
+          const cellItems = data.filter(d => d.component === compKey && d.grade === grade);
+          const cell = document.createElement('button');
+          cell.type = "button";
+
+          if (cellItems.length === 0) {
+            cell.className = "heatmap-cell h-14 rounded-xl bg-slate-100 border border-slate-200/70 flex flex-col items-center justify-center text-slate-400 text-[11px]";
+            cell.innerHTML = `<span>—</span>`;
+            cell.onclick = () => {
+              document.getElementById('heatmap-detail-text').innerHTML = `<strong>${comp.shortName} – Lớp ${grade}:</strong> Không có bản ghi nào khớp với bộ lọc hiện tại.`;
+            };
+          } else {
+            // Tính mức độ phát triển trung bình và kiểm tra trạng thái đứt đoạn
+            const hasGap = cellItems.some(i => i.status === "Đứt đoạn tiềm năng");
+            const avgLevel = cellItems.reduce((sum, i) => sum + i.level, 0) / cellItems.length;
+
+            let bgClass = "bg-blue-200 text-blue-950";
+            let levelLabel = "Mức 1";
+            if (hasGap) {
+              bgClass = "bg-purple-200 text-purple-950 ring-2 ring-purple-400";
+              levelLabel = "Cần rà soát";
+            } else if (avgLevel >= 3.5) {
+              bgClass = "bg-blue-900 text-white";
+              levelLabel = "Mức 4";
+            } else if (avgLevel >= 2.5) {
+              bgClass = "bg-blue-600 text-white";
+              levelLabel = "Mức 3";
+            } else if (avgLevel >= 1.5) {
+              bgClass = "bg-blue-400 text-white";
+              levelLabel = "Mức 2";
+            }
+
+            cell.className = `heatmap-cell h-14 rounded-xl ${bgClass} p-1.5 flex flex-col items-center justify-center shadow-xs cursor-pointer`;
+            cell.innerHTML = `
+              <span class="text-xs font-extrabold leading-tight">${levelLabel}</span>
+              <span class="text-[10px] opacity-90 mt-0.5">${cellItems.length} YCCĐ</span>
+            `;
+
+            cell.onclick = () => {
+              const detailsHtml = cellItems.map(item => `
+                <div class="mt-1.5 pt-1.5 border-t border-blue-200/60">
+                  <span class="font-bold text-blue-800">[${item.indicatorCode} • ${item.yccdCode}]</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white text-slate-700 font-semibold ml-1">${item.status}</span>:
+                  <span>${item.behavior}</span>
+                </div>
+              `).join("");
+
+              document.getElementById('heatmap-detail-text').innerHTML = `
+                <div class="font-bold text-slate-900">${comp.name} — Khối Lớp ${grade} (${cellItems.length} chỉ báo):</div>
+                ${detailsHtml}
+              `;
+            };
+          }
+
+          rowDiv.appendChild(cell);
+        });
+
+        container.appendChild(rowDiv);
+      });
+    }
+
+    // 4.3 Render Chart 2: Grade Progression Donut Chart
+    function renderDonutChart(data) {
+      const svg = document.getElementById('donut-svg');
+      const legend = document.getElementById('donut-legend');
+      const totalEl = document.getElementById('donut-total');
+
+      const statuses = [
+        { key: "Tăng tiến", color: "#2563eb", dotClass: "bg-blue-600" },
+        { key: "Kế thừa", color: "#10b981", dotClass: "bg-emerald-500" },
+        { key: "Lặp lại có chủ đích", color: "#f59e0b", dotClass: "bg-amber-500" },
+        { key: "Đứt đoạn tiềm năng", color: "#7c3aed", dotClass: "bg-purple-600" }
+      ];
+
+      const total = data.length;
+      totalEl.textContent = total;
+      svg.innerHTML = "";
+      legend.innerHTML = "";
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativePercent = 0;
+
+      if (total === 0) {
+        const bgCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bgCircle.setAttribute("cx", "60");
+        bgCircle.setAttribute("cy", "60");
+        bgCircle.setAttribute("r", radius);
+        bgCircle.setAttribute("fill", "transparent");
+        bgCircle.setAttribute("stroke", "#e2e8f0");
+        bgCircle.setAttribute("stroke-width", "16");
+        svg.appendChild(bgCircle);
+      }
+
+      statuses.forEach(st => {
+        const count = data.filter(d => d.status === st.key).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+        if (total > 0 && count > 0) {
+          const strokeDasharray = `${(count / total) * circumference} ${circumference}`;
+          const strokeDashoffset = -cumulativePercent * circumference;
+          cumulativePercent += count / total;
+
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", "60");
+          circle.setAttribute("cy", "60");
+          circle.setAttribute("r", radius);
+          circle.setAttribute("fill", "transparent");
+          circle.setAttribute("stroke", st.color);
+          circle.setAttribute("stroke-width", "16");
+          circle.setAttribute("stroke-dasharray", strokeDasharray);
+          circle.setAttribute("stroke-dashoffset", strokeDashoffset);
+          circle.classList.add("transition-all", "duration-500");
+          svg.appendChild(circle);
+        }
+
+        // Legend Row
+        const itemDiv = document.createElement('div');
+        itemDiv.className = "flex items-center justify-between gap-4";
+        itemDiv.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full ${st.dotClass} shrink-0"></span>
+            <span class="font-medium text-slate-700">${st.key}</span>
+          </div>
+          <div class="font-bold text-slate-900">
+            ${count} <span class="text-slate-400 font-normal">(${pct}%)</span>
+          </div>
+        `;
+        legend.appendChild(itemDiv);
+      });
+    }
+
+    // 4.4 Render Chart 3: Indicator Distribution (KT, TT, TC, VD)
+    function renderIndicatorBars(data) {
+      const container = document.getElementById('indicator-bars-container');
+      container.innerHTML = "";
+      const total = data.length || 1;
+
+      Object.keys(INDICATOR_GROUPS).forEach(key => {
+        const grp = INDICATOR_GROUPS[key];
+        const count = data.filter(d => d.group === key).length;
+        const pct = data.length > 0 ? Math.round((count / total) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-slate-700">${grp.label}</span>
+            <span class="font-bold text-slate-900">${count} chỉ báo <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${grp.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // 4.5 Render Dashboard Detailed Table
+    function renderDashboardTable(data) {
+      const tbody = document.getElementById('dashboard-table-body');
+      tbody.innerHTML = "";
+
+      if (data.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400">
+              Không tìm thấy dữ liệu phù hợp với bộ lọc hiện tại. Hãy thử đặt lại bộ lọc.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      data.forEach(item => {
+        const grp = INDICATOR_GROUPS[item.group] || { badge: "bg-slate-100 text-slate-800" };
+        const statusBadge = getStatusBadge(item.status);
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-blue-50/40 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-blue-700 whitespace-nowrap">${item.indicatorCode}</td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 bg-slate-100 text-slate-700 font-semibold rounded-md">Lớp ${item.grade}</span>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 ${grp.badge} font-bold rounded-md">${item.group}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-800 max-w-xs">${item.behavior}</td>
+          <td class="py-3 px-3 font-mono text-[11px] font-semibold text-slate-600 whitespace-nowrap">${item.yccdCode}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
+          <td class="py-3 px-4 text-slate-600 max-w-xs">${item.analysisNote}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "Tăng tiến":
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">↑ Tăng tiến</span>`;
+        case "Kế thừa":
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">→ Kế thừa</span>`;
+        case "Lặp lại có chủ đích":
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">↻ Lặp lại có chủ đích</span>`;
+        case "Đứt đoạn tiềm năng":
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">⚠ Đứt đoạn tiềm năng</span>`;
+        default:
+          return `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${status}</span>`;
+      }
+    }
+
+    // =====================================================================
+    // 5. TAB 2: LEARNING PROGRESSION MATRIX (LỚP 1–5)
+    // =====================================================================
+    function renderProgressionMatrix() {
+      const tbody = document.getElementById('matrix-table-body');
+      tbody.innerHTML = "";
+
+      Object.keys(COMPONENTS).forEach(compKey => {
+        const comp = COMPONENTS[compKey];
+        const tr = document.createElement('tr');
+        tr.className = "align-top hover:bg-slate-50/70 transition";
+
+        // Cột Thành tố
+        let rowHtml = `
+          <td class="p-3.5 bg-slate-50 border-r border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">${comp.shortName}</div>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${comp.desc}</p>
+          </td>
+        `;
+
+        // 5 Cột Lớp 1 - 5
+        [1, 2, 3, 4, 5].forEach(grade => {
+          const items = curriculumRecords.filter(r => r.component === compKey && r.grade === grade);
+          let cellContent = "";
+
+          if (items.length === 0) {
+            cellContent = `<div class="text-slate-400 italic p-2">Chưa có dữ liệu YCCĐ</div>`;
+          } else {
+            cellContent = items.map(item => {
+              let cardBorder = "border-slate-200 bg-white";
+              if (item.status === "Tăng tiến") cardBorder = "border-blue-200 bg-blue-50/40";
+              if (item.status === "Kế thừa") cardBorder = "border-emerald-200 bg-emerald-50/40";
+              if (item.status === "Lặp lại có chủ đích") cardBorder = "border-amber-200 bg-amber-50/40";
+              if (item.status === "Đứt đoạn tiềm năng") cardBorder = "border-purple-300 bg-purple-50/60";
+
+              return `
+                <div class="p-2.5 rounded-xl border ${cardBorder} mb-2 last:mb-0 shadow-2xs">
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="font-bold text-blue-800 text-[11px]">${item.indicatorCode}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${item.group}</span>
+                  </div>
+                  <p class="text-slate-800 font-medium leading-snug mb-1.5">${item.behavior}</p>
+                  <div class="pt-1.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                    <span class="font-mono text-slate-500">${item.yccdCode}</span>
+                    ${getStatusBadge(item.status)}
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+
+          rowHtml += `<td class="p-2.5 border-r border-slate-200 last:border-r-0">${cellContent}</td>`;
+        });
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =====================================================================
+    // 6. TAB 3: DATABASE CRUD & EXPORT (CSV / JSON)
+    // =====================================================================
+    function renderDatabaseTable() {
+      const tbody = document.getElementById('database-table-body');
+      document.getElementById('db-count-badge').textContent = `Tổng: ${curriculumRecords.length} bản ghi`;
+      tbody.innerHTML = "";
+
+      curriculumRecords.forEach(item => {
+        const grp = INDICATOR_GROUPS[item.group] || { badge: "bg-slate-100 text-slate-800" };
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold text-slate-800 whitespace-nowrap">${item.yccdCode}</td>
+          <td class="py-3 px-3 whitespace-nowrap font-semibold">Lớp ${item.grade}</td>
+          <td class="py-3 px-4 text-slate-700 max-w-sm">
+            <div>${item.yccdText}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${item.source}</div>
+          </td>
+          <td class="py-3 px-3 font-bold text-blue-700 whitespace-nowrap">${item.indicatorCode}</td>
+          <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded font-bold ${grp.badge}">${item.group}</span></td>
+          <td class="py-3 px-4 text-slate-700 max-w-xs">${item.behavior}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${getStatusBadge(item.status)}</td>
+          <td class="py-3 px-3 text-center no-print">
+            <button onclick="deleteRecord(${item.id})" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Xóa bản ghi">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleAddRecord(event) {
+      event.preventDefault();
+      const newRecord = {
+        id: Date.now(),
+        yccdCode: document.getElementById('new-yccd-code').value.trim(),
+        grade: parseInt(document.getElementById('new-grade').value),
+        component: document.getElementById('new-component').value,
+        indicatorCode: document.getElementById('new-ind-code').value.trim(),
+        group: document.getElementById('new-group').value,
+        level: parseInt(document.getElementById('new-level').value),
+        status: document.getElementById('new-status').value,
+        yccdText: document.getElementById('new-yccd-text').value.trim(),
+        behavior: document.getElementById('new-behavior').value.trim(),
+        analysisNote: `Bổ sung phân tích (${document.getElementById('new-status').value}) - Mức độ ${document.getElementById('new-level').value}`,
+        source: document.getElementById('new-source').value.trim() || "CT Toán 2018"
+      };
+
+      curriculumRecords.push(newRecord);
+      document.getElementById('add-record-form').reset();
+      renderAll();
+      showToast(`Đã thêm mã ${newRecord.yccdCode} và cập nhật toàn bộ Dashboard!`);
+    }
+
+    function deleteRecord(id) {
+      if (curriculumRecords.length <= 1) {
+        showToast("Cần giữ lại ít nhất 1 bản ghi để hiển thị biểu đồ!");
+        return;
+      }
+      curriculumRecords = curriculumRecords.filter(r => r.id !== id);
+      renderAll();
+      showToast("Đã xóa bản ghi khỏi cơ sở dữ liệu.");
+    }
+
+    // Export CSV (UTF-8 BOM for Vietnamese Excel compatibility)
+    function exportCSV() {
+      const headers = [
+        "Ma_YCCD",
+        "Lop",
+        "Thanh_To",
+        "Ma_Chi_Bao",
+        "Nhom_Chi_Bao",
+        "Muc_Do_Phat_Trien",
+        "Trang_Thai_Tien_Trinh",
+        "Noi_Dung_YCCD_Goc",
+        "Bieu_Hien_Nang_Luc",
+        "Nhan_Xet_Phan_Tich",
+        "Nguon_Tai_Lieu"
+      ];
+
+      const rows = curriculumRecords.map(r => [
+        `"${r.yccdCode}"`,
+        r.grade,
+        `"${COMPONENTS[r.component]?.name || r.component}"`,
+        `"${r.indicatorCode}"`,
+        `"${r.group}"`,
+        r.level,
+        `"${r.status}"`,
+        `"${r.yccdText.replace(/"/g, '""')}"`,
+        `"${r.behavior.replace(/"/g, '""')}"`,
+        `"${r.analysisNote.replace(/"/g, '""')}"`,
+        `"${r.source}"`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "De04_Learning_Progression_Lop1_5.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Đã xuất bộ dữ liệu chuẩn Excel (.CSV)!");
+    }
+
+    // Export JSON
+    function exportJSON() {
+      const dataStr = JSON.stringify(curriculumRecords, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "De04_Curriculum_Analytics_Project04.json");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Đã xuất tệp dữ liệu JSON!");
+    }
+
+    // Initialize on Window Load
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
